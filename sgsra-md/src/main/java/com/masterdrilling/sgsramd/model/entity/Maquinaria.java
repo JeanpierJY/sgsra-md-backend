@@ -27,4 +27,7 @@ public class Maquinaria {
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_operativo", length = 20, nullable = false)
     private EstadoMaquinaria estadoOperativo;
+
+    @Column(name = "imagen_url", length = 255)
+    private String imagenUrl;
 }

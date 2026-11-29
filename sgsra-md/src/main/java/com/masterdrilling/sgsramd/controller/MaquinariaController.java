@@ -5,10 +5,13 @@ import com.masterdrilling.sgsramd.exception.BadRequestException;
 import com.masterdrilling.sgsramd.exception.RecursoNoEncontradoException;
 import com.masterdrilling.sgsramd.model.entity.Maquinaria;
 import com.masterdrilling.sgsramd.model.enums.EstadoMaquinaria;
+import com.masterdrilling.sgsramd.service.IStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -22,6 +25,7 @@ import java.util.Map;
 public class MaquinariaController {
 
     private final Maquinaria_DAO maquinariaRepository;
+    private final IStorageService localStorageService;
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> buscar(
@@ -93,6 +97,17 @@ public class MaquinariaController {
         return ResponseEntity.ok(aMapa(maquinariaRepository.save(m)));
     }
 
+    @PostMapping(value = "/{codMaquinaria}/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, Object>> subirImagen(
+            @PathVariable("codMaquinaria") String codMaquinaria,
+            @RequestParam("imagen") MultipartFile imagen) {
+        Maquinaria m = maquinariaRepository.findById(codMaquinaria.trim().toUpperCase())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Maquinaria no encontrada: " + codMaquinaria));
+        String url = localStorageService.guardarArchivo(imagen, "maquinarias");
+        m.setImagenUrl(url);
+        return ResponseEntity.ok(aMapa(maquinariaRepository.save(m)));
+    }
+
     private EstadoMaquinaria parsearEstado(Object raw, EstadoMaquinaria defecto) {
         if (raw == null || raw.toString().isBlank())
             return defecto;
@@ -109,6 +124,7 @@ public class MaquinariaController {
         fila.put("modeloMaquinaria", m.getModeloMaquinaria());
         fila.put("serieFabricante", m.getSerieFabricante());
         fila.put("estadoOperativo", m.getEstadoOperativo() == null ? null : m.getEstadoOperativo().name());
+        fila.put("imagenUrl", m.getImagenUrl());
         return fila;
     }
 }
