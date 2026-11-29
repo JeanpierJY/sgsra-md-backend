@@ -475,9 +475,10 @@ class _BuscadorMaquinaState extends State<_BuscadorMaquina> {
           side: const BorderSide(color: AppColors.primaryBlue),
         ),
         child: ListTile(
-          leading: const CircleAvatar(
-            backgroundColor: AppColors.primaryBlue,
-            child: Icon(Icons.precision_manufacturing_rounded, color: Colors.white),
+          leading: ImagenProducto(
+            url: m['imagenUrl']?.toString(),
+            size: 44,
+            color: AppColors.primaryBlue,
           ),
           title: Text('${m['codMaquinaria']}', style: const TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Text('${m['modeloMaquinaria'] ?? ''}  ·  Serie ${m['serieFabricante'] ?? '-'}'),
@@ -534,7 +535,12 @@ class _BuscadorMaquinaState extends State<_BuscadorMaquina> {
                   final est = r['estadoOperativo']?.toString();
                   return ListTile(
                     dense: true,
-                    leading: const Icon(Icons.precision_manufacturing_outlined, color: AppColors.primaryBlue),
+                    leading: ImagenProducto(
+                      url: r['imagenUrl']?.toString(),
+                      size: 38,
+                      ampliable: false,
+                      color: AppColors.primaryBlue,
+                    ),
                     title: Text('${r['codMaquinaria']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                     subtitle: Text('${r['modeloMaquinaria'] ?? ''}'),
                     trailing: est == null
