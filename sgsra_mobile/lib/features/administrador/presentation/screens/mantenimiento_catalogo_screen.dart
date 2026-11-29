@@ -5,6 +5,7 @@ import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/imagen_producto.dart';
+import 'maquinarias_catalogo_tab.dart';
 import 'proveedores_modal.dart';
 import '../../../notificaciones/presentation/widgets/notificacion_bell.dart';
 import '../../../../core/widgets/perfil_boton.dart';
@@ -20,9 +21,11 @@ class MantenimientoCatalogoScreen extends StatefulWidget {
 class _MantenimientoCatalogoScreenState
     extends State<MantenimientoCatalogoScreen> {
   final DioClient _dioClient = DioClient();
+  final GlobalKey<MaquinariasCatalogoTabState> _maqKey = GlobalKey();
   bool _isLoading = true;
   List<dynamic> _repuestos = [];
   String _busqueda = '';
+  String _filtroEstado = 'TODOS';
 
   @override
   void initState() {
@@ -280,63 +283,137 @@ class _MantenimientoCatalogoScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundGray,
-      appBar: AppBar(
-        title: const Text('Catálogo Maestro',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: AppColors.primaryBlue,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.business_center_rounded),
-            tooltip: 'Proveedores Homologados',
-            onPressed: () => mostrarModalProveedores(context),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundGray,
+        appBar: AppBar(
+          title: const Text('Catálogo Maestro',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          backgroundColor: AppColors.primaryBlue,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.business_center_rounded),
+              tooltip: 'Proveedores Homologados',
+              onPressed: () => mostrarModalProveedores(context),
+            ),
+            IconButton(
+                icon: const Icon(Icons.refresh_rounded),
+                tooltip: 'Actualizar',
+                onPressed: () {
+                  _cargarCatalogo();
+                  _maqKey.currentState?.cargar();
+                }),
+            const NotificacionBell(),
+            const PerfilBoton(),
+          ],
+          bottom: const TabBar(
+            indicatorColor: Colors.white,
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            tabs: [
+              Tab(
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.inventory_2_outlined, size: 18),
+                  SizedBox(width: 6),
+                  Flexible(child: Text('Repuestos', overflow: TextOverflow.ellipsis)),
+                ]),
+              ),
+              Tab(
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.precision_manufacturing_outlined, size: 18),
+                  SizedBox(width: 6),
+                  Flexible(child: Text('Maquinarias', overflow: TextOverflow.ellipsis)),
+                ]),
+              ),
+            ],
           ),
-          IconButton(
-              icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Actualizar',
-              onPressed: _cargarCatalogo),
-          const NotificacionBell(),
-          const PerfilBoton(),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-anadir-repuesto',
-        backgroundColor: AppColors.primaryBlue,
-        foregroundColor: Colors.white,
-        elevation: 4,
-        onPressed: _abrirModalCrearRepuesto,
-        icon: const Icon(Icons.add_box_rounded),
-        label: const Text('Añadir repuesto',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      body: Column(children: [
+        ),
+        body: TabBarView(
+          children: [
+            Scaffold(
+              backgroundColor: AppColors.backgroundGray,
+              floatingActionButton: FloatingActionButton.extended(
+                heroTag: 'fab-anadir-repuesto',
+                backgroundColor: AppColors.primaryBlue,
+                foregroundColor: Colors.white,
+                elevation: 4,
+                onPressed: _abrirModalCrearRepuesto,
+                icon: const Icon(Icons.add_box_rounded),
+                label: const Text('Añadir repuesto',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              body: Column(children: [
         Container(
           color: AppColors.pureWhite,
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'Buscar repuesto por nombre o código',
-              prefixIcon: const Icon(Icons.search_rounded),
-              isDense: true,
-              filled: true,
-              fillColor: AppColors.backgroundGray,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none),
-            ),
-            onChanged: (v) =>
-                setState(() => _busqueda = v.trim().toLowerCase()),
+          child: Column(
+            children: [
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'Buscar repuesto por nombre o código',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  isDense: true,
+                  filled: true,
+                  fillColor: AppColors.backgroundGray,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none),
+                ),
+                onChanged: (v) =>
+                    setState(() => _busqueda = v.trim().toLowerCase()),
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final entry in [
+                      ('TODOS', 'Todos (${_repuestos.length})'),
+                      (
+                        'HABILITADOS',
+                        'Habilitados (${_repuestos.where((r) => (r['activo'] ?? true) == true).length})'
+                      ),
+                      (
+                        'DESHABILITADOS',
+                        'Deshabilitados (${_repuestos.where((r) => (r['activo'] ?? true) == false).length})'
+                      ),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(entry.$2),
+                          selected: _filtroEstado == entry.$1,
+                          selectedColor: AppColors.primaryBlue,
+                          labelStyle: TextStyle(
+                            color: _filtroEstado == entry.$1
+                                ? Colors.white
+                                : Colors.black87,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _filtroEstado = entry.$1),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(child: Builder(builder: (context) {
-          final lista = _repuestos
-              .where((r) =>
-                  _busqueda.isEmpty ||
-                  '${r['nombreRepuesto']} ${r['codParte']}'
-                      .toLowerCase()
-                      .contains(_busqueda))
-              .toList();
+          final lista = _repuestos.where((r) {
+            final coincideTexto = _busqueda.isEmpty ||
+                '${r['nombreRepuesto']} ${r['codParte']}'
+                    .toLowerCase()
+                    .contains(_busqueda);
+            final activo = (r['activo'] ?? true) == true;
+            final coincideEstado = _filtroEstado == 'TODOS' ||
+                (_filtroEstado == 'HABILITADOS' && activo) ||
+                (_filtroEstado == 'DESHABILITADOS' && !activo);
+            return coincideTexto && coincideEstado;
+          }).toList();
           return _isLoading
               ? const Center(
                   child:
@@ -419,6 +496,11 @@ class _MantenimientoCatalogoScreenState
                     );
         })),
       ]),
+            ),
+            MaquinariasCatalogoTab(key: _maqKey),
+          ],
+        ),
+      ),
     );
   }
 }

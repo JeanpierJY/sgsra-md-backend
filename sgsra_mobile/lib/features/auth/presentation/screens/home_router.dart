@@ -10,6 +10,7 @@ import 'package:sgsra_mobile/features/almacen/presentation/screens/almacen_main_
 import 'package:sgsra_mobile/features/mecanico/presentation/screens/mecanico_main_screen.dart';
 import '../../../administrador/presentation/bloc/admin_bloc.dart' show LoadBandejaEvent, AdminBloc;
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/push_notification_service.dart';
 
 class HomeRouter extends StatelessWidget {
   final String rol;
@@ -19,6 +20,7 @@ class HomeRouter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PushNotificationService.sincronizarToken();
     String rolClean = rol.toUpperCase().trim();
 
     // [RF02, RF08] Derivación de vistas protegidas según rol operativo
