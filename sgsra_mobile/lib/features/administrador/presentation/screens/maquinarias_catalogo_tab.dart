@@ -276,9 +276,9 @@ class MaquinariasCatalogoTabState extends State<MaquinariasCatalogoTab> {
   static Color _colorEstado(String estado) {
     switch (estado) {
       case 'OPERATIVA':
-        return AppColors.successGreen;
+        return Colors.green.shade700;
       case 'EN_MANTENIMIENTO':
-        return AppColors.warningOrange;
+        return Colors.orange.shade700;
       case 'INOPERATIVA':
       case 'BAJA':
         return AppColors.errorRed;
@@ -456,7 +456,7 @@ class MaquinariasCatalogoTabState extends State<MaquinariasCatalogoTab> {
                                   ),
                                   Switch(
                                     value: activa,
-                                    activeColor: AppColors.successGreen,
+                                    activeColor: AppColors.primaryBlue,
                                     onChanged: (v) =>
                                         _cambiarEstadoRapido(item, v),
                                   ),
