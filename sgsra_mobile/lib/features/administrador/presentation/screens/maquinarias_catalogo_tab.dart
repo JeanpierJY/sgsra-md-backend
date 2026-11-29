@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/widgets/imagen_producto.dart';
 
 /// Pestaña de gestión de Maquinarias dentro del Catálogo Maestro del Administrador.
 /// Replica la ergonomía de Repuestos (sin stock): búsqueda, filtros por estado,
@@ -63,6 +64,12 @@ class MaquinariasCatalogoTabState extends State<MaquinariasCatalogoTab> {
         backgroundColor: esError ? AppColors.errorRed : AppColors.primaryBlue,
       ),
     );
+  }
+
+  Future<void> _cambiarImagen(Map<String, dynamic> item) async {
+    final r = await seleccionarYSubirImagen(
+        context, '/maquinarias/${item['codMaquinaria']}/imagen');
+    if (r != null) cargar();
   }
 
   Future<void> _cambiarEstadoRapido(
@@ -405,11 +412,31 @@ class MaquinariasCatalogoTabState extends State<MaquinariasCatalogoTab> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10)),
                             child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: color.withValues(alpha: 0.12),
-                                child: Icon(
-                                    Icons.precision_manufacturing_rounded,
-                                    color: color),
+                              leading: GestureDetector(
+                                onTap: () => _cambiarImagen(item),
+                                child: Stack(
+                                  children: [
+                                    ImagenProducto(
+                                      imagenUrl: item['imagenUrl']?.toString(),
+                                      codigo: '${item['codMaquinaria'] ?? ''}',
+                                      size: 48,
+                                      iconoFallback: Icons.precision_manufacturing_rounded,
+                                    ),
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.primaryBlue,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(Icons.camera_alt_rounded,
+                                            size: 11, color: Colors.white),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               title: Text(
                                 '${item['modeloMaquinaria'] ?? ''}',
