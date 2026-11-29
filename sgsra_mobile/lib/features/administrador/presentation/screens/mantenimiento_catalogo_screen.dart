@@ -5,6 +5,7 @@ import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/imagen_producto.dart';
+import 'maquinarias_catalogo_tab.dart';
 import 'proveedores_modal.dart';
 import '../../../notificaciones/presentation/widgets/notificacion_bell.dart';
 import '../../../../core/widgets/perfil_boton.dart';
@@ -20,6 +21,7 @@ class MantenimientoCatalogoScreen extends StatefulWidget {
 class _MantenimientoCatalogoScreenState
     extends State<MantenimientoCatalogoScreen> {
   final DioClient _dioClient = DioClient();
+  final GlobalKey<MaquinariasCatalogoTabState> _maqKey = GlobalKey();
   bool _isLoading = true;
   List<dynamic> _repuestos = [];
   String _busqueda = '';
@@ -281,37 +283,67 @@ class _MantenimientoCatalogoScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundGray,
-      appBar: AppBar(
-        title: const Text('Catálogo Maestro',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: AppColors.primaryBlue,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.business_center_rounded),
-            tooltip: 'Proveedores Homologados',
-            onPressed: () => mostrarModalProveedores(context),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundGray,
+        appBar: AppBar(
+          title: const Text('Catálogo Maestro',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          backgroundColor: AppColors.primaryBlue,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.business_center_rounded),
+              tooltip: 'Proveedores Homologados',
+              onPressed: () => mostrarModalProveedores(context),
+            ),
+            IconButton(
+                icon: const Icon(Icons.refresh_rounded),
+                tooltip: 'Actualizar',
+                onPressed: () {
+                  _cargarCatalogo();
+                  _maqKey.currentState?.cargar();
+                }),
+            const NotificacionBell(),
+            const PerfilBoton(),
+          ],
+          bottom: const TabBar(
+            indicatorColor: Colors.white,
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            tabs: [
+              Tab(
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.inventory_2_outlined, size: 18),
+                  SizedBox(width: 6),
+                  Flexible(child: Text('Repuestos', overflow: TextOverflow.ellipsis)),
+                ]),
+              ),
+              Tab(
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.precision_manufacturing_outlined, size: 18),
+                  SizedBox(width: 6),
+                  Flexible(child: Text('Maquinarias', overflow: TextOverflow.ellipsis)),
+                ]),
+              ),
+            ],
           ),
-          IconButton(
-              icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Actualizar',
-              onPressed: _cargarCatalogo),
-          const NotificacionBell(),
-          const PerfilBoton(),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-anadir-repuesto',
-        backgroundColor: AppColors.primaryBlue,
-        foregroundColor: Colors.white,
-        elevation: 4,
-        onPressed: _abrirModalCrearRepuesto,
-        icon: const Icon(Icons.add_box_rounded),
-        label: const Text('Añadir repuesto',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      body: Column(children: [
+        ),
+        body: TabBarView(
+          children: [
+            Scaffold(
+              backgroundColor: AppColors.backgroundGray,
+              floatingActionButton: FloatingActionButton.extended(
+                heroTag: 'fab-anadir-repuesto',
+                backgroundColor: AppColors.primaryBlue,
+                foregroundColor: Colors.white,
+                elevation: 4,
+                onPressed: _abrirModalCrearRepuesto,
+                icon: const Icon(Icons.add_box_rounded),
+                label: const Text('Añadir repuesto',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              body: Column(children: [
         Container(
           color: AppColors.pureWhite,
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -464,6 +496,11 @@ class _MantenimientoCatalogoScreenState
                     );
         })),
       ]),
+            ),
+            MaquinariasCatalogoTab(key: _maqKey),
+          ],
+        ),
+      ),
     );
   }
 }
