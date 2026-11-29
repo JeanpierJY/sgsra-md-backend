@@ -54,6 +54,10 @@ public class Usuario {
     @Column(name = "bloqueado_hasta")
     private LocalDateTime bloqueadoHasta;
 
+    // Token FCM del dispositivo movil para notificaciones push fuera de la app
+    @Column(name = "fcm_token", length = 255)
+    private String fcmToken;
+
     @Column(name = "creado_en")
     @Builder.Default
     private LocalDateTime creadoEn = LocalDateTime.now();

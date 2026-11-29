@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "62373501201",
+    "project_id": "sgsra-master-drilling",
+    "storage_bucket": "sgsra-master-drilling.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62373501201:android:f7e9291d9a5f6246dc14b0",
+        "android_client_info": {
+          "package_name": "com.example.sgsra_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDs-0K6n0M-rI5qthdNe7M1FF756ZcH_Dk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

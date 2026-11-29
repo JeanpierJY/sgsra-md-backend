@@ -15,4 +15,5 @@ public interface INotificacionService {
     long contarNoLeidas(String dni);
     MensajeGenericoResponse marcarComoLeida(Long idNotificacion);
     MensajeGenericoResponse marcarTodasComoLeidas(String dni);
+    void registrarFcmToken(String correo, String token);
 }

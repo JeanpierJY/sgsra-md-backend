@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 // DAO para gestion de autenticacion y perfiles corporativos (RF01, RF04, RF06)
@@ -18,6 +19,10 @@ public interface Usuario_DAO extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByCorreoCorporativo(String correoCorporativo);
 
     Optional<Usuario> findByDni(String dni);
+
+    List<Usuario> findByRolAndFcmTokenIsNotNull(RolUsuario rol);
+
+    List<Usuario> findByFcmTokenIsNotNull();
 
     boolean existsByCorreoCorporativo(String correoCorporativo);
 

@@ -48,5 +48,15 @@ public class NotificacionController {
     public ResponseEntity<MensajeGenericoResponse> marcarTodasComoLeidas(@PathVariable("dni") String dni) {
         return ResponseEntity.ok(notificacionService.marcarTodasComoLeidas(dni));
     }
+
+    @PutMapping("/token")
+    public ResponseEntity<MensajeGenericoResponse> registrarToken(
+            @RequestParam("correo") String correo,
+            @RequestParam("token") String token) {
+        notificacionService.registrarFcmToken(correo, token);
+        return ResponseEntity.ok(MensajeGenericoResponse.builder()
+                .mensaje("Token FCM registrado")
+                .build());
+    }
 }
 
