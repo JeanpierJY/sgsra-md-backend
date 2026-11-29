@@ -5,7 +5,7 @@ import com.masterdrilling.sgsramd.exception.BadRequestException;
 import com.masterdrilling.sgsramd.exception.RecursoNoEncontradoException;
 import com.masterdrilling.sgsramd.model.entity.Maquinaria;
 import com.masterdrilling.sgsramd.model.enums.EstadoMaquinaria;
-import com.masterdrilling.sgsramd.service.ILocalStorageService;
+import com.masterdrilling.sgsramd.service.IStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,7 +25,7 @@ import java.util.Map;
 public class MaquinariaController {
 
     private final Maquinaria_DAO maquinariaRepository;
-    private final ILocalStorageService localStorageService;
+    private final IStorageService localStorageService;
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> buscar(

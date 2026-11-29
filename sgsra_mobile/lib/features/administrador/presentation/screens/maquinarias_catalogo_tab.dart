@@ -417,10 +417,10 @@ class MaquinariasCatalogoTabState extends State<MaquinariasCatalogoTab> {
                                 child: Stack(
                                   children: [
                                     ImagenProducto(
-                                      imagenUrl: item['imagenUrl']?.toString(),
-                                      codigo: '${item['codMaquinaria'] ?? ''}',
+                                      url: item['imagenUrl']?.toString(),
                                       size: 48,
-                                      iconoFallback: Icons.precision_manufacturing_rounded,
+                                      ampliable: false,
+                                      color: color,
                                     ),
                                     Positioned(
                                       right: 0,
@@ -431,8 +431,10 @@ class MaquinariasCatalogoTabState extends State<MaquinariasCatalogoTab> {
                                           color: AppColors.primaryBlue,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(Icons.camera_alt_rounded,
-                                            size: 11, color: Colors.white),
+                                        child: const Icon(
+                                            Icons.camera_alt_rounded,
+                                            size: 11,
+                                            color: Colors.white),
                                       ),
                                     ),
                                   ],
