@@ -36,6 +36,7 @@
   - **Google Guava 33.1.0-jre:** Utilidades funcionales, colecciones inmutables y validaciones.
   - **Apache Commons Lang3 (`commons-lang3`):** Sanitización de entradas, prevención de inyecciones y manipulación segura de strings.
   - **SpringDoc OpenAPI 2.8.5 (`springdoc-openapi-starter-webmvc-ui`):** Documentación viva Swagger UI en `/swagger-ui.html` y especificación OpenAPI 3.0 en `/v3/api-docs`.
+  - **Firebase Admin SDK (`9.4.3`):** Envío de notificaciones push externas (FCM) inicializado mediante la variable de entorno `FIREBASE_CREDENTIALS_JSON`.
 - **Almacenamiento Local / Archivos:** `LocalStorageServiceImpl` con soporte multipart hasta 5 MB (`spring.servlet.multipart.max-file-size=5MB`) y exposición web de recursos estáticos bajo `/uploads/**`.
 - **Estructura de Paquetes Java (`com.masterdrilling.sgsramd`):**
   - `config/`: `PasswordEncoderConfig`, `WebMvcResourceConfig`, `SwaggerConfig`, `TareasProgramadasConfig`.
@@ -62,6 +63,7 @@
   - `image_picker: ^1.1.2`: Captura con cámara frontal (selfie de recuperación) y trasera (fotos de piezas).
   - `path_provider: ^2.1.4` + `open_filex: ^4.5.0`: Guardado y apertura automática de archivos Excel/CSV nativos en Android.
   - `url_launcher: ^6.3.1`: Apertura directa de WhatsApp (`wa.me`) para enviar claves temporales de recuperación.
+  - `firebase_core: ^3.12.1` + `firebase_messaging: ^15.2.4`: Notificaciones push externas (FCM) fuera de la app con sincronización de token en `PushNotificationService`.
   - `connectivity_plus: ^6.0.3`: Monitoreo de conectividad a la red.
 - **Integración Nativa Android (Kotlin):**
   - `MainActivity.kt` con canal `MethodChannel("com.example.sgsra_mobile/telefono")` para invocar `Intent.ACTION_DIAL`, abriendo el marcador telefónico nativo con el número prellenado automáticamente.
@@ -80,7 +82,7 @@ El enrutador principal (`home_router.dart`) dirige al usuario según su rol de c
 
 ### 1. `MECANICO` (`MecanicoMainScreen` - 4 Pestañas Inferiores + Mi Perfil en AppBar)
 - **Catálogo (`catalogo_screen.dart`):** Catálogo maestro con fotos, buscador predictivo y ficha modal ampliable (`detalle_repuesto_modal.dart`).
-- **Solicitudes (`carrito_pedido_screen.dart`):** Carrito digital de repuestos, selector predictivo de maquinaria (`MEC-05`), selección de prioridad (`BAJA`, `MEDIA`, `ALTA`) y justificación técnica.
+- **Solicitudes (`carrito_pedido_screen.dart`):** Carrito digital de repuestos, selector predictivo de maquinaria (`MD-RB-01`) con miniatura (`ImagenProducto`), selección de prioridad (`BAJA`, `MEDIA`, `ALTA`) y justificación técnica.
 - **Historial (`historial_solicitudes_screen.dart`):** Historial personal cronológico de pedidos con filtros por estado (`PENDIENTE`, `APROBADA`, `APROBADA_PARCIAL`, `RECHAZADA`, `ENTREGADA`) y detalle de dictamen de rechazo.
 - **Herramientas (`herramientas_prestadas_screen.dart`):** Gestión de herramientas en custodia organizada en **3 pestañas operativas**:
   1. *En curso:* Préstamos activos y vigentes en poder del mecánico.
@@ -90,7 +92,7 @@ El enrutador principal (`home_router.dart`) dirige al usuario según su rol de c
 ### 2. `ADMINISTRADOR` (`AdminMainScreen` - 5 Pestañas Inferiores + Mi Perfil en AppBar)
 - **Bandeja (`bandeja_solicitudes_screen.dart`):** Bandeja unificada ordenada por FIFO, filtros temporales, contadores en tiempo real y modal de **aprobación parcial ítem por ítem (`RF26`)** con motivo obligatorio si hay rechazos.
 - **Auditoría (`auditoria_screen.dart`):** Bitácora inalterable conectada a PostgreSQL con sellado `SHA-256`, agrupada cronológicamente con filtros avanzados por usuario, acción y fechas.
-- **Catálogo (`mantenimiento_catalogo_screen.dart`):** Gestión CRUD de repuestos, filtros por estado (`Todos`, `Habilitados`, `Deshabilitados`), carga fotográfica y botón superior para consultar **Proveedores Homologados** con redirección directa a llamadas telefónicas.
+- **Catálogo (`mantenimiento_catalogo_screen.dart` + `maquinarias_catalogo_tab.dart`):** Pestañas superiores **Repuestos** y **Maquinarias**. En Repuestos: gestión CRUD, filtros (`Todos`, `Habilitados`, `Deshabilitados`), carga fotográfica y **Proveedores Homologados** con llamada nativa. En Maquinarias: CRUD sin stock, filtros por estado (`Operativa`, `Mantenimiento`, `Inoperativa`, `Baja`), switch rápido y carga fotográfica.
 - **Reportes (`reportes_analiticos_screen.dart`):** Métricas consolidadas de demanda, gráficos reactivos y exportación directa a Excel (`.xlsx`) y CSV compatible con Android.
 - **Personal (`gestion_personal_screen.dart`):** Búsqueda de usuarios, activación/bloqueo de cuentas, edición de nombre (sin edición de teléfono por seguridad) y pantalla de atención de solicitudes de recuperación de clave con cotejo de selfie vs perfil y botón **WhatsApp** con mensaje prellenado al chat del trabajador.
 
@@ -148,7 +150,7 @@ El enrutador principal (`home_router.dart`) dirige al usuario según su rol de c
 - ~~**Flujo de Despacho de Repuestos:** Entrega física de repuestos de solicitudes aprobadas, pasando a estado `ENTREGADA` y descontando el inventario físico en tiempo real.~~ ✅
 
 ### Módulo 5: Notificaciones Internas y Auditoría (`RF46 - RF50`)
-- ~~**RF46 - RF48:** Sistema de notificaciones persistidas en PostgreSQL (tabla `notificacion`) para solicitudes, dictámenes, moras, extravíos y stock mínimo.~~ ✅
+- ~~**RF46 - RF48:** Sistema de notificaciones persistidas en PostgreSQL (tabla `notificacion`) y envío **push externo vía Firebase Cloud Messaging (FCM)** para solicitudes, dictámenes, moras, extravíos y stock mínimo.~~ ✅
 - ~~**RF49:** Registro inmutable de auditoría con hash SHA-256 e IP de origen.~~ ✅
 - ~~**RF50:** Centro de notificaciones universal con campana y badge numérico en AppBar en los 3 roles.~~ ✅
 
@@ -216,6 +218,7 @@ CREATE TABLE usuario (
     estado_cuenta VARCHAR(20) NOT NULL DEFAULT 'ACTIVO' CHECK (estado_cuenta IN ('ACTIVO', 'BLOQUEADO', 'INACTIVO')),
     intentos_fallidos INT NOT NULL DEFAULT 0,
     bloqueado_hasta TIMESTAMP WITHOUT TIME ZONE, -- Generado/actualizado por JPA Hibernate
+    fcm_token VARCHAR(255), -- Token FCM del dispositivo movil para push externos
     foto_perfil_url VARCHAR(255),
     creado_en TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -261,7 +264,8 @@ CREATE TABLE maquinaria (
     cod_maquinaria VARCHAR(20) PRIMARY KEY,
     modelo_maquinaria VARCHAR(100) NOT NULL,
     serie_fabricante VARCHAR(50),
-    estado_operativo VARCHAR(20) NOT NULL CHECK (estado_operativo IN ('OPERATIVA', 'EN_MANTENIMIENTO', 'INOPERATIVA', 'BAJA'))
+    estado_operativo VARCHAR(20) NOT NULL CHECK (estado_operativo IN ('OPERATIVA', 'EN_MANTENIMIENTO', 'INOPERATIVA', 'BAJA')),
+    imagen_url VARCHAR(255)
 );
 
 -- ============================================================================
