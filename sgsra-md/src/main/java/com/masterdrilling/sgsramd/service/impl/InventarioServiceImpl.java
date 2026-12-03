@@ -9,6 +9,7 @@ import com.masterdrilling.sgsramd.exception.RecursoNoEncontradoException;
 import com.masterdrilling.sgsramd.model.entity.*;
 import com.masterdrilling.sgsramd.model.enums.CategoriaHerramienta;
 import com.masterdrilling.sgsramd.model.enums.EstadoHerramienta;
+import com.masterdrilling.sgsramd.service.IAuditoriaService;
 import com.masterdrilling.sgsramd.service.IInventarioService;
 import com.masterdrilling.sgsramd.service.IStorageService;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class InventarioServiceImpl implements IInventarioService {
     private final Usuario_DAO usuarioRepository;
     private final Registro_DAO registroRepository;
     private final IStorageService storageService;
+    private final IAuditoriaService auditoriaService;
 
     @Override
     @Transactional(readOnly = true)
@@ -160,15 +162,17 @@ public class InventarioServiceImpl implements IInventarioService {
             throw new BadRequestException(e.getMessage());
         }
 
-        h.setEstadoActual(nuevoEstado);
+        h.setEstadoActual(nuevoEstado.getDescripcionSql());
         Herramienta guardada = herramientaRepository.save(h);
 
-        usuarioRepository.findByCorreoCorporativo(correoAlmacenista).ifPresent(u ->
-                auditoriaService.registrarAsiento(
-                        guardada.getCodHerramienta(),
-                        u.getIdUsuario(),
-                        "CAMBIO_ESTADO_HERRAMIENTA_" + nuevoEstado.name(),
-                        "0.0.0.0"));
+        if (auditoriaService != null) {
+            usuarioRepository.findByCorreoCorporativo(correoAlmacenista).ifPresent(u ->
+                    auditoriaService.registrarAsiento(
+                            guardada.getCodHerramienta(),
+                            u.getIdUsuario(),
+                            "CAMBIO_ESTADO_HERRAMIENTA_" + nuevoEstado.name(),
+                            "0.0.0.0"));
+        }
 
         return mapearAFicha(guardada);
     }
