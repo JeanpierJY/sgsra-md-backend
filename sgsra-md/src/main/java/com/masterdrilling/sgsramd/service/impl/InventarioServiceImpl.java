@@ -146,4 +146,30 @@ public class InventarioServiceImpl implements IInventarioService {
         h.setImagenUrl(nuevaUrl);
         return mapearAFicha(herramientaRepository.save(h));
     }
+
+    @Override
+    @Transactional
+    public FichaHerramientaResponse cambiarEstadoHerramienta(String codHerramienta, String estado, String correoAlmacenista) {
+        Herramienta h = herramientaRepository.findByCodHerramienta(codHerramienta.trim().toUpperCase())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Herramienta no encontrada con codigo: " + codHerramienta));
+
+        EstadoHerramienta nuevoEstado;
+        try {
+            nuevoEstado = EstadoHerramienta.fromString(estado);
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException(e.getMessage());
+        }
+
+        h.setEstadoActual(nuevoEstado);
+        Herramienta guardada = herramientaRepository.save(h);
+
+        usuarioRepository.findByCorreoCorporativo(correoAlmacenista).ifPresent(u ->
+                auditoriaService.registrarAsiento(
+                        guardada.getCodHerramienta(),
+                        u.getIdUsuario(),
+                        "CAMBIO_ESTADO_HERRAMIENTA_" + nuevoEstado.name(),
+                        "0.0.0.0"));
+
+        return mapearAFicha(guardada);
+    }
 }

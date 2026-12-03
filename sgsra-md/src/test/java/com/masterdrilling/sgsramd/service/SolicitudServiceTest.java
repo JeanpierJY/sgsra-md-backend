@@ -103,7 +103,8 @@ class SolicitudServiceTest {
         assertTrue(response.isExito());
         assertEquals(EstadoSolicitud.APROBADA, solicitud.getEstadoSolicitud());
         verify(solicitudRepository, times(1)).save(solicitud);
-        verify(notificacionService, times(1)).enviarNotificacion(anyString(), eq("Solicitud Aprobada"), anyString());
+        verify(notificacionService, times(1)).enviarNotificacionConTipo(
+                anyString(), isNull(), eq("Solicitud Aprobada"), anyString(), eq("SOLICITUD_APROBADA"));
     }
 
     @Test
