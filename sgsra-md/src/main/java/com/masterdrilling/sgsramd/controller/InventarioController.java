@@ -46,6 +46,14 @@ public class InventarioController {
                 .body(inventarioService.registrarNuevaHerramienta(request, correoAlmacenista));
     }
 
+    @PutMapping("/herramientas/{codHerramienta}/estado")
+    public ResponseEntity<FichaHerramientaResponse> cambiarEstado(
+            @PathVariable("codHerramienta") String codHerramienta,
+            @RequestParam("estado") String estado,
+            @RequestParam("correoAlmacenista") String correoAlmacenista) {
+        return ResponseEntity.ok(inventarioService.cambiarEstadoHerramienta(codHerramienta, estado, correoAlmacenista));
+    }
+
     @PostMapping(value = "/herramientas/{codHerramienta}/imagen", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<FichaHerramientaResponse> subirImagen(
             @PathVariable("codHerramienta") String codHerramienta,

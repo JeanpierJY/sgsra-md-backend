@@ -110,6 +110,14 @@ class AlmacenRemoteDataSource {
     );
   }
 
+  Future<void> cambiarEstadoHerramienta(String codHerramienta, String estado) async {
+    final correo = await obtenerCorreoAlmacenista();
+    await _dioClient.dio.put(
+      '/inventario/herramientas/$codHerramienta/estado',
+      queryParameters: {'estado': estado, 'correoAlmacenista': correo},
+    );
+  }
+
   Future<List<dynamic>> listarSolicitudesAprobadas() => listarSolicitudesPorEstado('APROBADA');
 
   /// [ALM-01] Solicitudes de repuestos por estado (APROBADA, APROBADA_PARCIAL, ENTREGADA...)

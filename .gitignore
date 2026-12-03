@@ -30,6 +30,7 @@ sgsra_mobile/.flutter-plugins-dependencies
 sgsra_mobile/.packages
 sgsra_mobile/build/
 sgsra_mobile/android/.gradle/
-sgsra_mobile/android/local.properties
+sgsra_mobile/android/local.prozperties
 sgsra_mobile/android/app/build/
+scripts/backup_sgsra.sh 
 *.ephemeral/

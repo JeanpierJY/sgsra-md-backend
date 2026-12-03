@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/widgets/detalle_prestamo_sheet.dart';
 import '../../../../core/widgets/imagen_producto.dart';
@@ -55,6 +56,62 @@ class _DetalleHerramientaScreenState extends State<DetalleHerramientaScreen> {
   Future<void> _cambiarFoto() async {
     final r = await seleccionarYSubirImagen(context, '/inventario/herramientas/${_h.codHerramienta}/imagen');
     if (r != null) _cargar();
+  }
+
+  Future<void> _cambiarEstadoDialog() async {
+    const opciones = [
+      ('DISPONIBLE', 'Disponible'),
+      ('EN_MANTENIMIENTO', 'En Mantenimiento'),
+      ('EN_MORA', 'En Mora'),
+      ('PRESTADA', 'Prestada'),
+      ('EXTRAVIADA', 'Extraviada'),
+      ('BAJA_TECNICA', 'Baja Técnica (Deshabilitar)'),
+    ];
+    String sel = claveEstadoHerramienta(_h.estadoActual);
+    if (!opciones.any((o) => o.$1 == sel)) sel = 'DISPONIBLE';
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text('Estado de ${_h.codHerramienta}', style: const TextStyle(fontWeight: FontWeight.bold)),
+          content: DropdownButtonFormField<String>(
+            value: sel,
+            decoration: const InputDecoration(
+              labelText: 'Nuevo estado',
+              border: OutlineInputBorder(),
+            ),
+            items: opciones.map((o) => DropdownMenuItem(value: o.$1, child: Text(o.$2))).toList(),
+            onChanged: (v) => setD(() => sel = v ?? sel),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, foregroundColor: Colors.white),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await _ds.cambiarEstadoHerramienta(_h.codHerramienta, sel);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Estado actualizado a ${etiquetaEstadoHerramienta(sel)}'),
+          backgroundColor: AppColors.primaryBlue,
+        ),
+      );
+      _cargar();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensajeDeError(e)), backgroundColor: AppColors.errorRed),
+      );
+    }
   }
 
   @override
@@ -135,6 +192,17 @@ class _DetalleHerramientaScreenState extends State<DetalleHerramientaScreen> {
               onPressed: () => mostrarQrHerramienta(context, _h.codHerramienta, _h.nombre),
               icon: const Icon(Icons.qr_code_2_rounded),
               label: const Text('Ver código QR'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.orange.shade800,
+                side: BorderSide(color: Colors.orange.shade800),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onPressed: _cambiarEstadoDialog,
+              icon: const Icon(Icons.tune_rounded),
+              label: const Text('Cambiar estado / Dar de baja'),
             ),
             if (clave != 'EXTRAVIADA' && clave != 'BAJA_TECNICA') ...[
               const SizedBox(height: 10),
